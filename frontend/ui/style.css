@@ -1,0 +1,12 @@
+* { box-sizing: border-box }
+body { font-family: "Inter", system-ui, sans-serif; color: #fff9eb }
+main { height: 100dvh; position: relative; overflow: hidden; background: linear-gradient(#778f9c, #e7c7a6 48%, #e7c7a6) }
+canvas { touch-action: none }
+header, footer { position: absolute; left: 0; right: 0; padding: clamp(20px, 4vw, 58px); pointer-events: none }
+header { top: 0; background: linear-gradient(#24342f55, transparent) }
+span { font-size: .68rem; letter-spacing: .22em; font-weight: 700 }
+h1 { margin: .25rem 0; font: bold clamp(2.4rem, 5vw, 5rem)/1 Georgia, serif; letter-spacing: -.05em }
+footer { bottom: 0; padding-top: 55px; display: flex; align-items: end; justify-content: space-between; gap: 1rem; background: linear-gradient(transparent, #182520dd) }
+p { font-size: .88rem; margin: .5rem 0 0 }
+button { pointer-events: auto; border: 1px solid #fff7; border-radius: 2rem; background: #192722aa; color: inherit; padding: .8rem 1.1rem; white-space: nowrap; cursor: pointer }
+button:hover, button:focus-visible { background: #344435 }

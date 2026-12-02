@@ -319,9 +319,19 @@ The focus is on continuous learning, experimentation and building something mean
 
 ## 🚀 Getting Started
 
-Installation and execution instructions will be updated as the project architecture stabilizes.
+Install Node.js 22.12 or newer with npm. From the repository root, run
 
-For now, the project is under initial development.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite (usually http://localhost:5173) in a browser with WebGL 2 support. Drag to orbit, scroll or pinch to zoom, and select **Repor vista** to restore the initial viewpoint.
+
+The initial scene is a fictional terrain study. The river and hills use local coordinates and procedural geometry.
+
+From `frontend/`, run `npm run typecheck` to check TypeScript, `npm run build` for the production bundle, and `npm run preview` to serve that bundle locally.
 
 ## 📸 Screenshots & Demonstrations
 
