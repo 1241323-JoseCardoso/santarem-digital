@@ -323,9 +323,9 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually http://localhost:5173) in a browser with WebGL 2 support. Drag to orbit, scroll or pinch to zoom, and select **Repor vista** to restore the initial viewpoint.
+Open the local URL printed by Vite (usually http://localhost:5173) in a browser with WebGL 2 support. Drag to orbit, right-drag to pan, and scroll or pinch to zoom. Select a viewpoint or search for a street by name.
 
-The initial scene is a fictional terrain study. The river and hills use local coordinates and procedural geometry.
+The prototype uses a static urban extract of Santarém (39.215–39.258° N, 8.722–8.653° W). Street geometry, riverbanks, land use and available building footprints are derived from © OpenStreetMap contributors under the [Open Database License](https://www.openstreetmap.org/copyright). The ground is flat. Building heights and bridge details are approximate.
 
 From `frontend/`, run `npm run typecheck` to check TypeScript, `npm run build` for the production bundle, and `npm run preview` to serve that bundle locally.
 
