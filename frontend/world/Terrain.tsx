@@ -1,61 +1,180 @@
-import { useMemo } from 'react'
-import { useLoader } from '@react-three/fiber'
-import { BufferGeometry, Color, FileLoader, Float32BufferAttribute, ShapeUtils, SRGBColorSpace, TextureLoader, Vector2 } from 'three'
+import { useEffect, useMemo, useState } from 'react'
+import { useLoader, useThree } from '@react-three/fiber'
+import {
+  DoubleSide,
+  FileLoader,
+  PlaneGeometry,
+  RepeatWrapping,
+  SRGBColorSpace,
+  Texture,
+  TextureLoader,
+} from 'three'
+import { buildBlocks, type Footprint } from './buildings'
+import {
+  elevation,
+  photoBorder,
+  tileWidth,
+  tileDepth,
+  tileOrigin,
+} from './geography'
+import { Vegetation } from './vegetation'
+import { Bridge } from './Bridge'
+import tiles from './tiles.json'
 
-type Footprint = [number, [number, number][]]
+type Quality = 'low' | 'mid' | 'high'
+const previews = tiles.map((tile) => `/map/photo/${tile}-low.webp`)
 
-function cityGeometry(footprints: Footprint[]) {
-  const vertices: number[] = [], colors: number[] = []
-  function triangle(a: number[], b: number[], c: number[], color: Color) {
-    vertices.push(...a, ...b, ...c)
-    for (let i = 0; i < 3; i++) colors.push(color.r, color.g, color.b)
-  }
-  const wall = new Color('#e5dbc6')
-  const roofs = ['#b47259', '#c18664', '#b6ac99'].map(c => new Color(c))
-  footprints.forEach(([height, points], index) => {
-    const ring = points.map(([x,z]) => new Vector2(x,z))
-    for (const [a,b,c] of ShapeUtils.triangulateShape(ring, [])) {
-      triangle(...([c,b,a].map(i => [ring[i].x,height,ring[i].y]) as [number[],number[],number[]]), roofs[index % roofs.length])
+function useAerial(tile: number, quality: Quality, low: Texture) {
+  const [detail, setDetail] = useState<Texture | null>(null)
+  const { invalidate } = useThree()
+  low.colorSpace = SRGBColorSpace
+  useEffect(() => {
+    if (quality === 'low') return
+    let active = true
+    const suffix = quality === 'high' ? '' : '-mid'
+    const loaded = new TextureLoader().load(
+      `/map/photo/${tile}${suffix}.webp`,
+      (texture) => {
+        if (!active) return
+        texture.colorSpace = SRGBColorSpace
+        texture.anisotropy = 8
+        setDetail(texture)
+        invalidate()
+      },
+    )
+    return () => {
+      active = false
+      setDetail(null)
+      loaded.dispose()
     }
-    points.forEach(([x,z], i) => {
-      const [u,v] = points[(i+1) % points.length]
-      triangle([x,0,z],[x,height,z],[u,height,v],wall)
-      triangle([x,0,z],[u,height,v],[u,0,v],wall)
-    })
-  })
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position',new Float32BufferAttribute(vertices,3))
-  geometry.setAttribute('color',new Float32BufferAttribute(colors,3))
-  geometry.computeVertexNormals()
-  return geometry
+  }, [tile, quality, invalidate])
+  return quality !== 'low' && detail ? detail : low
 }
 
-export function Terrain() {
-  const atlas = useLoader(TextureLoader, '/map/ground.webp')
-  atlas.colorSpace = SRGBColorSpace
-  atlas.anisotropy = 8
-  const source = useLoader(FileLoader, '/map/buildings.json')
-  const buildings = useMemo(() => cityGeometry(JSON.parse(String(source))), [source])
-  return <>
-    <mesh rotation-x={-Math.PI/2}><planeGeometry args={[6400,5000]}/><meshBasicMaterial map={atlas}/></mesh>
-    <mesh geometry={buildings}><meshStandardMaterial side={2} vertexColors/></mesh>
-    <Bridge/>
-  </>
+function TerrainTile({
+  tile,
+  footprints,
+  quality,
+  preview,
+}: {
+  tile: number
+  footprints: Footprint[]
+  quality: Quality
+  preview: Texture
+}) {
+  const aerial = useAerial(tile, quality, preview)
+  const facades = useLoader(TextureLoader, [
+    '/map/house.webp',
+    '/map/apartment.webp',
+    '/map/school.webp',
+  ])
+  for (const facade of facades) {
+    facade.wrapS = facade.wrapT = RepeatWrapping
+    facade.colorSpace = SRGBColorSpace
+  }
+  const mesh = useMemo(() => {
+    const origin = tileOrigin(tile)
+    const ground = new PlaneGeometry(
+      tileWidth,
+      tileDepth,
+      tileWidth / 25,
+      tileDepth / 25,
+    )
+    ground.rotateX(-Math.PI / 2)
+    ground.translate(origin[0] + tileWidth / 2, 0, origin[1] + tileDepth / 2)
+    const points = ground.attributes.position
+    for (let i = 0; i < points.count; i++)
+      points.setY(i, elevation(points.getX(i), points.getZ(i)))
+    const uv = ground.attributes.uv
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(
+        i,
+        (uv.getX(i) * tileWidth + photoBorder) / (tileWidth + 2 * photoBorder),
+        (uv.getY(i) * tileDepth + photoBorder) / (tileDepth + 2 * photoBorder),
+      )
+    }
+    ground.computeVertexNormals()
+    const blocks = buildBlocks(footprints, origin)
+    return { ground, ...blocks }
+  }, [tile, footprints])
+  return (
+    <>
+      <mesh geometry={mesh.ground}>
+        <meshBasicMaterial map={aerial} alphaTest={0.35} />
+      </mesh>
+      <mesh geometry={mesh.roofs}>
+        <meshBasicMaterial map={aerial} side={DoubleSide} />
+      </mesh>
+      {mesh.walls.map(
+        (wall, i) =>
+          wall.attributes.position.count > 0 && (
+            <mesh key={i} geometry={wall}>
+              <meshBasicMaterial
+                map={facades[i]}
+                vertexColors
+                side={DoubleSide}
+              />
+            </mesh>
+          ),
+      )}
+    </>
+  )
 }
 
-function Bridge() {
-  // Endpoints of OSM way 156254222 in metres relative to the map origin.
-  const west = [1201.79, 222], east = [2301.58, 697]
-  const dx = east[0]-west[0], dz = east[1]-west[1]
-  const length = Math.hypot(dx,dz), bays = 22, span = length/bays
-  return <group position={[(west[0]+east[0])/2,0,(west[1]+east[1])/2]} rotation-y={-Math.atan2(dz,dx)}>
-    <mesh position-y={16}><boxGeometry args={[length,1,10]}/><meshStandardMaterial color="#706e68"/></mesh>
-    {Array.from({length:bays+1},(_,i) => <mesh key={i} position={[-length/2+i*span,7,0]}>
-      <boxGeometry args={[4,14,11]}/><meshStandardMaterial color="#c7bca4"/></mesh>)}
-    {[-5,5].map(z => <group key={z} position-z={z}>
-      {[10,16].map(y => <mesh key={y} position-y={y}><boxGeometry args={[length,1.3,1]}/><meshStandardMaterial color="#944a37"/></mesh>)}
-      {Array.from({length:bays*4},(_,i) => <mesh key={i} position={[-length/2+(i+.5)*span/4,13,0]} rotation-z={(i%2?1:-1)*Math.atan2(6,span/4)}>
-        <boxGeometry args={[Math.hypot(span/4,6),.85,.85]}/><meshStandardMaterial color="#ac6043"/></mesh>)}
-    </group>)}
-  </group>
+function Landscape() {
+  const texture = useLoader(TextureLoader, '/map/context.webp')
+  texture.colorSpace = SRGBColorSpace
+  const mesh = useMemo(() => {
+    const ground = new PlaneGeometry(9600, 8750, 384, 350)
+    ground.rotateX(-Math.PI / 2)
+    ground.translate(1600, 0, -625)
+    const p = ground.attributes.position
+    for (let i = 0; i < p.count; i++)
+      p.setY(i, elevation(p.getX(i), p.getZ(i)) - 1.5)
+    return ground
+  }, [])
+  return (
+    <mesh geometry={mesh}>
+      <meshBasicMaterial map={texture} />
+    </mesh>
+  )
+}
+
+const empty: Footprint[] = []
+export function Terrain({
+  detailTiles,
+  close,
+}: {
+  detailTiles: number[]
+  close: boolean
+}) {
+  const sources = useLoader(FileLoader, [
+    '/map/buildings.json',
+    '/map/trees.json',
+  ])
+  const [blocks, trees] = useMemo(
+    () => sources.map((s) => JSON.parse(String(s))),
+    [sources],
+  )
+  const low = useLoader(TextureLoader, previews)
+  return (
+    <>
+      <Landscape />
+      {tiles.map((tile, i) => {
+        const rank = detailTiles.indexOf(tile)
+        const quality = rank < 0 ? 'low' : close && rank < 2 ? 'high' : 'mid'
+        return (
+          <TerrainTile
+            key={tile}
+            tile={tile}
+            quality={quality}
+            preview={low[i]}
+            footprints={blocks[tile] ?? empty}
+          />
+        )
+      })}
+      <Vegetation trees={trees} />
+      <Bridge />
+    </>
+  )
 }

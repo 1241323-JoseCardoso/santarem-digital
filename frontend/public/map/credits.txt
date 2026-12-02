@@ -1,0 +1,37 @@
+Santarém Digital — cartografia do protótipo
+
+Área de estudo
+Instituto Nacional de Estatística, Censos 2021, Lugares Estatísticos.
+Foram selecionados Santarém (024655), Ribeira de Santarém (039190), São Domingos
+(039275) e Vale de Estacas (039214), com um corredor adicional para a ponte.
+https://mapas.ine.pt/download/index2021Lugares.phtml
+
+Fotografia aérea
+Direção-Geral do Território (DGT), Ortofotos 25 cm de Portugal Continental, 2025.
+Recorte, reprojeção, compressão WebP e níveis de detalhe para terreno e coberturas.
+https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-topografica/ortofotos/ortofotos-digitais
+https://creativecommons.org/licenses/by/4.0/
+
+Construções
+Direção-Geral do Território, Mapa de Construções LiDAR 2024 (CC BY 4.0).
+Polígonos recortados e simplificados. As construções contíguas podem aparecer
+agregadas. As alturas dos volumes 3D incluem estimativas do protótipo.
+https://dados.gov.pt/pt/datasets/mapa-de-construcoes-lidar-2024
+https://creativecommons.org/licenses/by/4.0/
+
+Microsoft Global ML Building Footprints, Portugal, quadrícula 033110033.
+Geometrias suplementares derivadas de imagens. CDLA-Permissive-2.0.
+https://github.com/microsoft/GlobalMLBuildingFootprints
+https://cdla.dev/permissive-2-0/
+
+© OpenStreetMap contributors. Ruas, equipamentos, contornos de construções,
+travessia da EN 114 e margens do Tejo. Os dados vetoriais derivados do OSM
+são disponibilizados sob ODbL 1.0, incluindo roads.json e buildings.json.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Relevo
+Copernicus DEM GLO-30, quadrícula N39 W009. Modelo de superfície filtrado e
+reamostrado para a grelha local. As cotas individuais são aproximadas.
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
+https://doi.org/10.5270/ESA-c5d3d65

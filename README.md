@@ -323,9 +323,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually http://localhost:5173) in a browser with WebGL 2 support. Drag to orbit, right-drag to pan, and scroll or pinch to zoom. Select a viewpoint or search for a street by name.
+Open the local URL printed by Vite (usually http://localhost:5173) in a browser with WebGL 2 support. Select a neighbourhood, school or landmark from **Vista**. Drag to orbit, right-drag to pan and scroll or pinch to zoom. Nearby street names appear at close range.
 
-The prototype uses a static urban extract of Santarém (39.215–39.258° N, 8.722–8.653° W). Street geometry, riverbanks, land use and available building footprints are derived from © OpenStreetMap contributors under the [Open Database License](https://www.openstreetmap.org/copyright). The ground is flat. Building heights and bridge details are approximate.
+The city model covers the 2021 census localities of Santarém, Ribeira de Santarém, São Domingos and Vale de Estacas, plus the Ponte Dom Luís I crossing. The **Escolas** group includes Escola Secundária Doutor Ginestal Machado, Escola Básica do 1º Ciclo de São Domingos and Escola Secundária de Sá da Bandeira.
+
+The scene contains 3,806 modelled construction volumes and 1,758 source road segments. Adjacent houses can share a footprint. The 2025 orthophotos supply ground and roof imagery. Heights use available mapping tags and estimates, including approximate shadow lengths. Façades, vegetation and bridge details are illustrative. All map assets ship with the frontend. The renderer requests higher-resolution local image tiles near the camera.
 
 From `frontend/`, run `npm run typecheck` to check TypeScript, `npm run build` for the production bundle, and `npm run preview` to serve that bundle locally.
 
@@ -339,13 +341,7 @@ This project is inspired by:
 
 - GTA Lisbon — Sete Colinas
 
-Potential geographical data sources:
-
-- OpenStreetMap
-- Overture Maps Foundation
-- PostGIS
-
-All external datasets, assets and resources will be credited according to their respective licenses and attribution requirements.
+The current prototype uses DGT orthophotos and LiDAR construction outlines, INE census boundaries, Copernicus GLO-30 relief, Microsoft building footprints and OpenStreetMap geography. Source editions, modifications and licences are listed in the [map credits](frontend/public/map/credits.txt).
 
 ## 👨‍💻 Author
 
