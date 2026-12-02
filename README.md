@@ -204,11 +204,7 @@ santarem-digital/
 │   └── ui/
 │
 ├── backend/
-│   ├── controllers/
-│   ├── services/
-│   ├── repositories/
-│   ├── models/
-│   └── middleware/
+│   └── .gitkeep
 │
 ├── data/
 │   ├── geographical/
